@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PurpleBoost - iOS Style</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=SF+Pro+Display:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        ios: {
+                            bg: '#F2F2F7',
+                            card: 'rgba(255, 255, 255, 0.65)',
+                            text: '#1C1C1E',
+                            blue: '#007AFF',
+                            purple: '#AF52DE',
+                            green: '#34C759',
+                            gray: '#8E8E93'
+                        }
+                    },
+                    boxShadow: {
+                        'ios': '0 10px 40px -10px rgba(0,0,0,0.05)',
+                        'glow': '0 0 20px rgba(175, 82, 222, 0.4)',
+                        'icon': '0 4px 15px rgba(0,0,0,0.1)'
+                    },
+                    borderRadius: {
+                        'ios': '24px',
+                        'app': '22%' 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #1C1C1E;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(242, 242, 247, 0.7); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .glass-dark {
+            background: rgba(28, 28, 30, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Fixed App Icon Style (Clean Rounded Corners) */
+        .app-icon {
+            border-radius: 22%; /* iOS standard curvature */
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05); /* Subtle border for definition */
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            background-color: white; /* Fallback background */
+        }
+        
+        .game-btn:hover .app-icon {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Smooth Scrollbar */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animations */
+        .fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        /* Dynamic Island Navbar */
+        .dynamic-island {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-ios-blue selection:text-white">
+
+    <!-- Navbar (Dynamic Island Style) -->
+    <div class="fixed top-4 left-0 right-0 z-50 flex justify-center px-4">
+        <nav class="dynamic-island glass-dark rounded-full px-6 py-3 flex items-center justify-between gap-6 shadow-2xl min-w-[320px] md:min-w-[500px]">
+            <a href="#" class="text-white font-bold text-lg flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-tr from-ios-purple to-blue-500 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-gamepad text-xs"></i>
+                </div>
+                PurpleBoost
+            </a>
+            
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-300">
+                <a href="#services" class="hover:text-white transition">บริการ</a>
+                
+                <!-- Game Dropdown (Click Trigger & Smooth Transition) -->
+                <div class="relative">
+                    <button id="desktop-game-menu-btn" onclick="toggleDesktopGameMenu()" class="hover:text-white transition flex items-center gap-1 focus:outline-none">
+                        เลือกเกม <i id="desktop-game-menu-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300"></i>
+                    </button>
+                    
+                    <!-- Dropdown Content -->
+                    <div id="desktop-game-menu-dropdown" class="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-64 glass rounded-2xl p-2 shadow-xl backdrop-blur-xl origin-top transition-all duration-300 ease-out transform opacity-0 invisible scale-95">
+                        <div class="grid grid-cols-3 gap-2">
+                            <a href="#game-selector" onclick="selectGameFromNav('rov')" class="flex flex-col items-center gap-1 p-2 hover:bg-white/50 rounded-xl transition">
+                                <div class="w-10 h-10 app-icon">
+                                    <img src="rov.jpg" alt="RoV">
+                                </div>
+                                <span class="text-[10px] text-black">RoV</span>
+                            </a>
+                            <a href="#game-selector" onclick="selectGameFromNav('pubg')" class="flex flex-col items-center gap-1 p-2 hover:bg-white/50 rounded-xl transition">
+                                <div class="w-10 h-10 app-icon">
+                                    <img src="pubg.jpg" alt="PUBG">
+                                </div>
+                                <span class="text-[10px] text-black">PUBG</span>
+                            </a>
+                            <a href="#game-selector" onclick="selectGameFromNav('genshin')" class="flex flex-col items-center gap-1 p-2 hover:bg-white/50 rounded-xl transition">
+                                <div class="w-10 h-10 app-icon">
+                                    <img src="genshin.jpg" alt="Genshin">
+                                </div>
+                                <span class="text-[10px] text-black">Genshin</span>
+                            </a>
+                            <a href="#game-selector" onclick="selectGameFromNav('wuthering')" class="flex flex-col items-center gap-1 p-2 hover:bg-white/50 rounded-xl transition">
+                                <div class="w-10 h-10 app-icon">
+                                    <img src="wuwa.jpg" alt="WuWa">
+                                </div>
+                                <span class="text-[10px] text-black">WuWa</span>
+                            </a>
+                            <a href="#game-selector" onclick="selectGameFromNav('blue')" class="flex flex-col items-center gap-1 p-2 hover:bg-white/50 rounded-xl transition">
+                                <div class="w-10 h-10 app-icon">
+                                    <img src="Bpsr.jpg" alt="BluePro">
+                                </div>
+                                <span class="text-[10px] text-black">BluePro</span>
+                            </a>
+                            <a href="#game-selector" onclick="selectGameFromNav('honkai')" class="flex flex-col items-center gap-1 p-2 hover:bg-white/50 rounded-xl transition">
+                                <div class="w-10 h-10 app-icon">
+                                    <img src="honkai.jpg" alt="HSR">
+                                </div>
+                                <span class="text-[10px] text-black">HSR</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#reviews" class="hover:text-white transition">รีวิว</a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="md:hidden w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-white" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <a href="#contact" class="hidden md:block bg-white text-black px-4 py-1.5 rounded-full text-sm font-bold hover:bg-gray-200 transition">
+                ติดต่อเรา
+            </a>
+        </nav>
+    </div>
+
+    <!-- Mobile Menu (Side Sheet) -->
+    <div id="mobile-menu" class="fixed inset-0 z-50 pointer-events-none">
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-sm opacity-0 transition-opacity duration-300" id="mobile-backdrop" onclick="toggleMobileMenu()"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-[280px] glass h-full transform translate-x-full transition-transform duration-300 pointer-events-auto p-6 flex flex-col gap-6" id="mobile-drawer">
+            <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-black">Menu</span>
+                <button onclick="toggleMobileMenu()" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="flex flex-col gap-2">
+                <a href="#home" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-black/5 text-gray-800 transition flex items-center gap-3 text-lg"><i class="fa-solid fa-house text-ios-blue"></i> หน้าแรก</a>
+                <a href="#services" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-black/5 text-gray-800 transition flex items-center gap-3 text-lg"><i class="fa-solid fa-layer-group text-ios-purple"></i> บริการ</a>
+                <a href="#game-selector" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-black/5 text-gray-800 transition flex items-center gap-3 text-lg"><i class="fa-solid fa-gamepad text-ios-green"></i> เลือกเกม</a>
+                <a href="#reviews" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-black/5 text-gray-800 transition flex items-center gap-3 text-lg"><i class="fa-solid fa-star text-yellow-500"></i> รีวิวลูกค้า</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center px-6 pt-24 pb-12 relative overflow-hidden">
+        <div class="container mx-auto max-w-5xl text-center relative z-10">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-gray-100 text-gray-600 text-sm font-medium mb-6 fade-in-up border border-gray-200">
+                🚀 บริการรับจ้างเล่นเกม อันดับ 1
+            </span>
+            <h1 class="text-5xl md:text-8xl font-bold text-gray-900 mb-6 tracking-tight leading-tight fade-in-up delay-100">
+                Level Up.<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500">Your Game.</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-500 mb-10 max-w-2xl mx-auto font-light fade-in-up delay-200">
+                บริการปั๊มแรงค์ ฟาร์มของ และเพื่อนเล่นระดับ Pro Player ปลอดภัย 100% ดูแลไอดีคุณเหมือนเครื่องตัวเอง
+            </p>
+            
+            <div class="flex flex-col md:flex-row gap-4 justify-center fade-in-up delay-300">
+                <a href="#game-selector" class="glass-dark px-8 py-4 rounded-full text-lg font-bold hover:scale-105 transition flex items-center justify-center gap-3 shadow-ios">
+                    <i class="fa-solid fa-bolt text-yellow-400"></i> เลือกเกมเลย
+                </a>
+                <a href="#reviews" class="glass px-8 py-4 rounded-full text-lg font-bold text-gray-800 hover:bg-white hover:scale-105 transition shadow-ios border border-gray-200">
+                    ดูรีวิวลูกค้า
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Grid / Game Selector -->
+    <section id="game-selector" class="py-12 px-4">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">เลือกเกมของคุณ</h2>
+            
+            <!-- Horizontal Scroll Container (iOS Home Screen Style) -->
+            <!-- Added pt-8 (Padding Top) to prevent hover clipping -->
+            <div class="flex overflow-x-auto hide-scroll gap-6 pt-8 pb-8 md:justify-center px-4 snap-x snap-mandatory">
+                
+                <!-- RoV -->
+                <div class="snap-center shrink-0 flex flex-col items-center gap-3 cursor-pointer group game-btn w-24" onclick="selectGame('rov')">
+                    <div class="w-20 h-20 app-icon">
+                        <img src="rov.jpg" alt="RoV">
+                    </div>
+                    <span class="text-gray-900 text-sm font-medium">RoV</span>
+                </div>
+
+                <!-- PUBG -->
+                <div class="snap-center shrink-0 flex flex-col items-center gap-3 cursor-pointer group game-btn w-24" onclick="selectGame('pubg')">
+                    <div class="w-20 h-20 app-icon">
+                        <img src="pubg.jpg" alt="PUBG">
+                    </div>
+                    <span class="text-gray-900 text-sm font-medium">PUBGM</span>
+                </div>
+
+                <!-- Genshin -->
+                <div class="snap-center shrink-0 flex flex-col items-center gap-3 cursor-pointer group game-btn w-24" onclick="selectGame('genshin')">
+                    <div class="w-20 h-20 app-icon">
+                        <img src="genshin.jpg" alt="Genshin">
+                    </div>
+                    <span class="text-gray-900 text-sm font-medium">Genshin</span>
+                </div>
+
+                <!-- WuWa -->
+                <div class="snap-center shrink-0 flex flex-col items-center gap-3 cursor-pointer group game-btn w-24" onclick="selectGame('wuthering')">
+                    <div class="w-20 h-20 app-icon">
+                        <img src="wuwa.jpg" alt="WuWa">
+                    </div>
+                    <span class="text-gray-900 text-sm font-medium">Wuthering</span>
+                </div>
+
+                <!-- BluePro -->
+                <div class="snap-center shrink-0 flex flex-col items-center gap-3 cursor-pointer group game-btn w-24" onclick="selectGame('blue')">
+                    <div class="w-20 h-20 app-icon">
+                        <img src="Bpsr.jpg" alt="BluePro">
+                    </div>
+                    <span class="text-gray-900 text-sm font-medium">BluePro</span>
+                </div>
+
+                <!-- Honkai -->
+                <div class="snap-center shrink-0 flex flex-col items-center gap-3 cursor-pointer group game-btn w-24" onclick="selectGame('honkai')">
+                    <div class="w-20 h-20 app-icon">
+                        <img src="honkai.jpg" alt="HSR">
+                    </div>
+                    <span class="text-gray-900 text-sm font-medium">Honkai</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Services / Content Display (Widget Style) -->
+    <section id="content-display" class="px-4 pb-24">
+        <div class="container mx-auto max-w-3xl">
+            <!-- Dynamic Content Container -->
+            <div id="game-details" class="glass rounded-ios p-6 md:p-8 shadow-ios text-black/80 transition-all duration-500 opacity-0 transform translate-y-4">
+                <div class="text-center py-10">
+                    <i class="fa-solid fa-arrow-up text-4xl text-gray-300 mb-4 animate-bounce"></i>
+                    <p class="text-xl text-gray-400">แตะที่ไอคอนเกมด้านบนเพื่อดูราคาและบริการ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hidden Data for Games (Used by JS to populate) -->
+    <div id="game-data" class="hidden">
+        <!-- RoV -->
+        <div id="data-rov">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 app-icon">
+                    <img src="rov.jpg" alt="RoV">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">RoV (Arena of Valor)</h2>
+                    <p class="text-gray-500 text-sm">MOBA • Rank Boosting</p>
+                </div>
+                <button onclick="scrollToContact()" class="ml-auto bg-ios-blue text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-blue-600 transition">จ้างเลย</button>
+            </div>
+            
+            <!-- Widget Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="bg-white/50 p-4 rounded-2xl">
+                    <h3 class="font-bold text-gray-800 mb-2"><i class="fa-solid fa-trophy text-yellow-500 mr-2"></i>บริการปั๊มแรงค์</h3>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex justify-between"><span>Bronze - Gold</span> <span class="font-bold">5 ฿/ดาว</span></li>
+                        <li class="flex justify-between"><span>Platinum</span> <span class="font-bold">10 ฿/ดาว</span></li>
+                        <li class="flex justify-between"><span>Diamond</span> <span class="font-bold">15 ฿/ดาว</span></li>
+                        <li class="flex justify-between"><span>Commander</span> <span class="font-bold">20 ฿/ดาว</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white/50 p-4 rounded-2xl">
+                    <h3 class="font-bold text-gray-800 mb-2"><i class="fa-solid fa-star text-purple-500 mr-2"></i>บริการเสริม</h3>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li>• แก้ดาวตก / แก้เครดิต</li>
+                        <li>• เก็บเหรียญรายสัปดาห์</li>
+                        <li>• สอนเล่น 1-1 (Coaching)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- PUBG -->
+        <div id="data-pubg">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 app-icon">
+                    <img src="pubg.jpg" alt="PUBG">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">PUBG Mobile</h2>
+                    <p class="text-gray-500 text-sm">Battle Royale • Survival</p>
+                </div>
+                <button onclick="scrollToContact()" class="ml-auto bg-ios-blue text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-blue-600 transition">จ้างเลย</button>
+            </div>
+            <div class="bg-white/50 p-5 rounded-2xl mb-4">
+                <h3 class="font-bold mb-3">ดันแรงค์ Conqueror</h3>
+                <p class="text-sm text-gray-600 mb-2">รับงานทุกโหมด Solo / Duo / Squad (TPP/FPP)</p>
+                <div class="flex items-center gap-2 text-sm font-medium text-ios-green">
+                    <i class="fa-solid fa-check-circle"></i> ปลอดภัย ไม่ใช้โปร 100%
+                </div>
+            </div>
+            <div class="bg-white/50 p-5 rounded-2xl">
+                <div class="flex justify-between items-center border-b border-gray-200/50 pb-2 mb-2">
+                    <span>Bronze ➝ Crown (เหมา)</span>
+                    <span class="font-bold text-black">1,500 ฿</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>ปั๊ม K/D Ratio (>3.0)</span>
+                    <span class="font-bold text-black">ทักแชท</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genshin -->
+        <div id="data-genshin">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 app-icon">
+                    <img src="genshin.jpg" alt="Genshin">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">Genshin Impact</h2>
+                    <p class="text-gray-500 text-sm">RPG • Adventure</p>
+                </div>
+                <button onclick="scrollToContact()" class="ml-auto bg-ios-blue text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-blue-600 transition">จ้างเลย</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white/50 p-4 rounded-2xl text-center hover:bg-white/80 transition cursor-pointer">
+                    <div class="text-2xl mb-2">💎</div>
+                    <h4 class="font-bold text-sm">ดูแลรายวัน</h4>
+                    <p class="text-xs text-gray-500">15 ฿/วัน</p>
+                </div>
+                <div class="bg-white/50 p-4 rounded-2xl text-center hover:bg-white/80 transition cursor-pointer">
+                    <div class="text-2xl mb-2">⚔️</div>
+                    <h4 class="font-bold text-sm">Abyss 12</h4>
+                    <p class="text-xs text-gray-500">100 ฿</p>
+                </div>
+                <div class="bg-white/50 p-4 rounded-2xl text-center col-span-2 hover:bg-white/80 transition cursor-pointer">
+                    <div class="text-2xl mb-2">🗺️</div>
+                    <h4 class="font-bold text-sm">สำรวจแมพ 100%</h4>
+                    <p class="text-xs text-gray-500">เริ่มต้น 200 ฿ / เมือง</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wuthering Waves -->
+        <div id="data-wuthering">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 app-icon">
+                    <img src="wuwa.jpg" alt="WuWa">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">Wuthering Waves</h2>
+                    <p class="text-gray-500 text-sm">Action RPG</p>
+                </div>
+                <button onclick="scrollToContact()" class="ml-auto bg-ios-blue text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-blue-600 transition">จ้างเลย</button>
+            </div>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between bg-white/50 p-4 rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-database text-gray-500"></i>
+                        <span>Data Bank Level 1-20</span>
+                    </div>
+                    <span class="font-bold">1,500 ฿</span>
+                </div>
+                <div class="flex items-center justify-between bg-white/50 p-4 rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-ghost text-gray-500"></i>
+                        <span>ฟาร์ม Echo (Gold)</span>
+                    </div>
+                    <span class="font-bold">10-30 ฿/ตัว</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blue Protocol -->
+        <div id="data-blue">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 app-icon">
+                    <img src="Bpsr.jpg" alt="BluePro">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">Blue Protocol</h2>
+                    <p class="text-gray-500 text-sm">MMORPG</p>
+                </div>
+                <button onclick="scrollToContact()" class="ml-auto bg-ios-blue text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-blue-600 transition">จ้างเลย</button>
+            </div>
+            <div class="bg-white/50 p-5 rounded-2xl border border-white/40">
+                <ul class="space-y-3 text-sm">
+                    <li class="flex justify-between items-center border-b border-gray-300/30 pb-2">
+                        <span>🚀 เก็บเลเวล (Power Leveling)</span>
+                        <span class="font-bold">100 ฿/ชม.</span>
+                    </li>
+                    <li class="flex justify-between items-center border-b border-gray-300/30 pb-2">
+                        <span>📜 Adventure Board</span>
+                        <span class="font-bold">50 ฿/แผ่น</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span>⚔️ ลงดันเจี้ยน / Raid</span>
+                        <span class="font-bold">20 ฿/รอบ</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Honkai Star Rail -->
+        <div id="data-honkai">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 app-icon">
+                    <img src="honkai.jpg" alt="HSR">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">Honkai: Star Rail</h2>
+                    <p class="text-gray-500 text-sm">Turn-based RPG</p>
+                </div>
+                <button onclick="scrollToContact()" class="ml-auto bg-ios-blue text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg hover:bg-blue-600 transition">จ้างเลย</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-gradient-to-br from-purple-500/20 to-blue-500/20 p-4 rounded-2xl text-center border border-white/30">
+                    <h4 class="font-bold text-sm text-black">Simulated Univ.</h4>
+                    <p class="text-xs text-gray-600 mt-1">รายสัปดาห์</p>
+                    <p class="font-bold text-lg mt-2">50 ฿</p>
+                </div>
+                <div class="bg-gradient-to-br from-indigo-500/20 to-purple-500/20 p-4 rounded-2xl text-center border border-white/30">
+                    <h4 class="font-bold text-sm text-black">MoC / PF</h4>
+                    <p class="text-xs text-gray-600 mt-1">เหมาจบ 3 ดาว</p>
+                    <p class="font-bold text-lg mt-2">150+ ฿</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section (Floating Card) -->
+    <section id="contact" class="px-4 pb-32">
+        <div class="container mx-auto max-w-3xl glass rounded-ios p-8 text-center shadow-ios">
+            <h2 class="text-3xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-ios-blue to-ios-purple">Ready to Boost?</h2>
+            <p class="text-gray-600 mb-8">ทักแชทสอบถามคิวงานได้เลย แอดมินตอบไวมาก!</p>
+            
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="#" class="bg-[#06C755] text-white px-8 py-3 rounded-full font-bold shadow-lg hover:scale-105 transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-line text-2xl"></i> ADD LINE
+                </a>
+                <a href="#" class="bg-[#0084FF] text-white px-8 py-3 rounded-full font-bold shadow-lg hover:scale-105 transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-facebook-messenger text-2xl"></i> Messenger
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation (Mobile Only - iOS Dock Style) -->
+    <div class="md:hidden fixed bottom-6 left-4 right-4 z-40">
+        <div class="glass-dark rounded-[30px] p-2 flex justify-around items-center shadow-2xl backdrop-blur-2xl">
+            <a href="#home" class="p-3 text-gray-400 hover:text-white transition flex flex-col items-center gap-1">
+                <i class="fa-solid fa-house text-xl"></i>
+            </a>
+            <a href="#game-selector" class="p-3 text-white bg-ios-blue rounded-full shadow-glow transform -translate-y-4 hover:scale-110 transition flex flex-col items-center justify-center w-14 h-14 border-4 border-[#1c1c1e]">
+                <i class="fa-solid fa-gamepad text-2xl"></i>
+            </a>
+            <a href="#contact" class="p-3 text-gray-400 hover:text-white transition flex flex-col items-center gap-1">
+                <i class="fa-solid fa-comment text-xl"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Game Popup Modal -->
+    <div id="game-modal" class="fixed inset-0 z-[100] hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="modal-backdrop" onclick="closeGameModal()"></div>
+        
+        <!-- Bottom Sheet Content -->
+        <div class="absolute bottom-0 left-0 right-0 bg-[#FFFFFF] rounded-t-[30px] transform translate-y-full transition-transform duration-300 p-6 pb-12 shadow-2xl h-[70vh] overflow-y-auto" id="modal-sheet">
+            <!-- Drag Handle -->
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6"></div>
+            
+            <div id="modal-content-area">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Mobile Menu Toggle ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const backdrop = document.getElementById('mobile-backdrop');
+            const drawer = document.getElementById('mobile-drawer');
+            
+            if (menu.classList.contains('pointer-events-none')) {
+                // Open
+                menu.classList.remove('pointer-events-none');
+                backdrop.classList.remove('opacity-0');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                // Close
+                menu.classList.add('pointer-events-none');
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        // --- Game Selection Logic ---
+        function selectGame(gameId) {
+            const content = document.getElementById('data-' + gameId).innerHTML;
+            
+            if (window.innerWidth < 768) {
+                // Mobile: Show Bottom Sheet Modal
+                openGameModal(content);
+            } else {
+                // Desktop: Update Widget Display
+                const display = document.getElementById('game-details');
+                
+                // Fade out
+                display.style.opacity = '0';
+                display.style.transform = 'translateY(10px)';
+                
+                setTimeout(() => {
+                    display.innerHTML = content;
+                    // Fade in
+                    display.style.opacity = '1';
+                    display.style.transform = 'translateY(0)';
+                }, 300);
+            }
+        }
+
+        // --- Modal Logic ---
+        function openGameModal(content) {
+            const modal = document.getElementById('game-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const sheet = document.getElementById('modal-sheet');
+            const contentArea = document.getElementById('modal-content-area');
+
+            contentArea.innerHTML = content;
+            modal.classList.remove('hidden');
+            
+            // Allow layout to render before animating
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                sheet.classList.remove('translate-y-full');
+            }, 10);
+        }
+
+        function closeGameModal() {
+            const modal = document.getElementById('game-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const sheet = document.getElementById('modal-sheet');
+
+            backdrop.classList.add('opacity-0');
+            sheet.classList.add('translate-y-full');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function selectGameFromNav(gameId) {
+            // Desktop dropdown selection
+            selectGame(gameId);
+            
+            // Close the dropdown menu
+            const dropdown = document.getElementById('desktop-game-menu-dropdown');
+            const icon = document.getElementById('desktop-game-menu-icon');
+            if (dropdown && !dropdown.classList.contains('invisible')) {
+                dropdown.classList.add('invisible', 'opacity-0', 'scale-95');
+                dropdown.classList.remove('visible', 'opacity-100', 'scale-100');
+                if(icon) icon.classList.remove('rotate-180');
+            }
+
+            // Scroll to content if desktop
+            if (window.innerWidth >= 768) {
+                document.getElementById('content-display').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Toggle Desktop Game Menu
+        function toggleDesktopGameMenu() {
+            const dropdown = document.getElementById('desktop-game-menu-dropdown');
+            const icon = document.getElementById('desktop-game-menu-icon');
+            
+            if (dropdown.classList.contains('invisible')) {
+                // Open
+                dropdown.classList.remove('invisible', 'opacity-0', 'scale-95');
+                dropdown.classList.add('visible', 'opacity-100', 'scale-100');
+                icon.classList.add('rotate-180');
+            } else {
+                // Close
+                dropdown.classList.add('invisible', 'opacity-0', 'scale-95');
+                dropdown.classList.remove('visible', 'opacity-100', 'scale-100');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Close dropdown when clicking outside
+        window.addEventListener('click', function(e) {
+            const btn = document.getElementById('desktop-game-menu-btn');
+            const dropdown = document.getElementById('desktop-game-menu-dropdown');
+            const icon = document.getElementById('desktop-game-menu-icon');
+            
+            if (btn && dropdown && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+                if (!dropdown.classList.contains('invisible')) {
+                     dropdown.classList.add('invisible', 'opacity-0', 'scale-95');
+                     dropdown.classList.remove('visible', 'opacity-100', 'scale-100');
+                     icon.classList.remove('rotate-180');
+                }
+            }
+        });
+
+        function scrollToContact() {
+            closeGameModal();
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
